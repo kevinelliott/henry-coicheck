@@ -1,0 +1,185 @@
+{
+  "company": {
+    "name": "Hargrove Construction Group",
+    "contact": "Diane Hargrove",
+    "email": "diane@hargrove-cg.com"
+  },
+  "projects": [
+    {
+      "id": "proj-001",
+      "name": "Riverside Commons Phase 2",
+      "status": "active",
+      "client": "Meridian Properties LLC",
+      "startDate": "2026-02-01",
+      "endDate": "2026-10-31"
+    },
+    {
+      "id": "proj-002",
+      "name": "Lakewood Office Retrofit",
+      "status": "active",
+      "client": "Lakewood Holdings",
+      "startDate": "2026-03-15",
+      "endDate": "2026-07-31"
+    }
+  ],
+  "vendors": [
+    {
+      "id": "vnd-001",
+      "name": "Pacific Electrical Services",
+      "contact": "Mark Raines",
+      "email": "mark@pacelec.com",
+      "phone": "503-555-0192",
+      "trade": "Electrical",
+      "projects": [
+        "proj-001"
+      ],
+      "intakeToken": "pacelec-demo"
+    },
+    {
+      "id": "vnd-002",
+      "name": "Summit Plumbing Co.",
+      "contact": "Lisa Tran",
+      "email": "lisa@summitplumb.com",
+      "phone": "503-555-0347",
+      "trade": "Plumbing",
+      "projects": [
+        "proj-001",
+        "proj-002"
+      ],
+      "intakeToken": "summit-demo"
+    },
+    {
+      "id": "vnd-003",
+      "name": "Cascade Concrete & Masonry",
+      "contact": "Derek Cole",
+      "email": "derek@cascademason.com",
+      "phone": "971-555-0811",
+      "trade": "Concrete / Masonry",
+      "projects": [
+        "proj-001"
+      ],
+      "intakeToken": "cascade-demo"
+    },
+    {
+      "id": "vnd-004",
+      "name": "NW Framing Solutions",
+      "contact": "Tom Nguyen",
+      "email": "tom@nwframing.com",
+      "phone": "971-555-0445",
+      "trade": "Framing",
+      "projects": [
+        "proj-002"
+      ],
+      "intakeToken": "nwframing-demo"
+    }
+  ],
+  "cois": [
+    {
+      "id": "coi-001",
+      "vendorId": "vnd-001",
+      "carrier": "Liberty Mutual",
+      "policyNumber": "LM-441892-GL",
+      "coverageType": "General Liability",
+      "limitPerOccurrence": 1000000,
+      "limitAggregate": 2000000,
+      "effectiveDate": "2026-01-01",
+      "expirationDate": "2026-12-31",
+      "holderId": "Hargrove Construction Group",
+      "additionalInsured": true,
+      "waiverOfSubrogation": true,
+      "submittedAt": "2026-01-15T10:22:00Z"
+    },
+    {
+      "id": "coi-002",
+      "vendorId": "vnd-001",
+      "carrier": "Travelers",
+      "policyNumber": "TRV-88172-WC",
+      "coverageType": "Workers' Compensation",
+      "limitPerOccurrence": 500000,
+      "limitAggregate": 500000,
+      "effectiveDate": "2026-01-01",
+      "expirationDate": "2026-12-31",
+      "holderId": "Hargrove Construction Group",
+      "additionalInsured": false,
+      "waiverOfSubrogation": true,
+      "submittedAt": "2026-01-15T10:22:00Z"
+    },
+    {
+      "id": "coi-003",
+      "vendorId": "vnd-002",
+      "carrier": "Hartford Fire",
+      "policyNumber": "HF-229034-GL",
+      "coverageType": "General Liability",
+      "limitPerOccurrence": 1000000,
+      "limitAggregate": 2000000,
+      "effectiveDate": "2025-04-01",
+      "expirationDate": "2026-03-31",
+      "holderId": "Hargrove Construction Group",
+      "additionalInsured": true,
+      "waiverOfSubrogation": false,
+      "submittedAt": "2025-04-02T09:00:00Z"
+    },
+    {
+      "id": "coi-004",
+      "vendorId": "vnd-002",
+      "carrier": "Zurich",
+      "policyNumber": "ZUR-991122-WC",
+      "coverageType": "Workers' Compensation",
+      "limitPerOccurrence": 500000,
+      "limitAggregate": 500000,
+      "effectiveDate": "2025-05-08",
+      "expirationDate": "2026-05-08",
+      "holderId": "Hargrove Construction Group",
+      "additionalInsured": false,
+      "waiverOfSubrogation": true,
+      "submittedAt": "2025-05-09T14:00:00Z"
+    },
+    {
+      "id": "coi-005",
+      "vendorId": "vnd-003",
+      "carrier": "CNA",
+      "policyNumber": "CNA-554481-GL",
+      "coverageType": "General Liability",
+      "limitPerOccurrence": 2000000,
+      "limitAggregate": 4000000,
+      "effectiveDate": "2026-02-15",
+      "expirationDate": "2027-02-14",
+      "holderId": "Hargrove Construction Group",
+      "additionalInsured": true,
+      "waiverOfSubrogation": true,
+      "submittedAt": "2026-02-16T11:30:00Z"
+    },
+    {
+      "id": "coi-006",
+      "vendorId": "vnd-003",
+      "carrier": "CNA",
+      "policyNumber": "CNA-554481-WC",
+      "coverageType": "Workers' Compensation",
+      "limitPerOccurrence": 1000000,
+      "limitAggregate": 1000000,
+      "effectiveDate": "2026-02-15",
+      "expirationDate": "2027-02-14",
+      "holderId": "Hargrove Construction Group",
+      "additionalInsured": false,
+      "waiverOfSubrogation": true,
+      "submittedAt": "2026-02-16T11:30:00Z"
+    },
+    {
+      "id": "coi-8ee5b126",
+      "vendorId": "vnd-002",
+      "carrier": "Hartford Fire",
+      "policyNumber": "HF-229034-GL-NEW",
+      "coverageType": "General Liability",
+      "limitPerOccurrence": 1000000,
+      "limitAggregate": 2000000,
+      "effectiveDate": "2026-04-26",
+      "expirationDate": "2027-04-25",
+      "holderId": "Hargrove Construction Group",
+      "additionalInsured": true,
+      "waiverOfSubrogation": true,
+      "submittedAt": "2026-04-26T08:10:38.156Z",
+      "source": "vendor-portal"
+    }
+  ],
+  "waitlist": []
+}

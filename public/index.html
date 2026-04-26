@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COICheck — Certificate of Insurance Tracking for Contractors</title>
+<style>
+  :root {
+    --amber: #d97706;
+    --amber-light: #fef3c7;
+    --amber-dark: #92400e;
+    --slate: #1e293b;
+    --slate-mid: #334155;
+    --slate-light: #64748b;
+    --slate-50: #f8fafc;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --yellow: #ca8a04;
+    --yellow-light: #fefce8;
+    --green: #16a34a;
+    --green-light: #f0fdf4;
+    --white: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--slate); background: var(--slate-50); }
+  a { color: inherit; text-decoration: none; }
+
+  /* NAV */
+  nav { background: var(--slate); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 60px; position: sticky; top: 0; z-index: 100; }
+  .nav-logo { font-size: 1.25rem; font-weight: 800; color: var(--white); letter-spacing: -0.5px; }
+  .nav-logo span { color: var(--amber); }
+  .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+  .nav-links a { color: #94a3b8; font-size: 0.875rem; font-weight: 500; }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta { background: var(--amber); color: var(--white) !important; padding: 0.5rem 1.25rem; border-radius: 6px; font-weight: 600 !important; }
+
+  /* HERO */
+  .hero { background: var(--slate); color: var(--white); padding: 5rem 2rem 4rem; text-align: center; }
+  .hero-badge { display: inline-block; background: rgba(217,119,6,0.15); border: 1px solid rgba(217,119,6,0.4); color: var(--amber); font-size: 0.8rem; font-weight: 600; padding: 0.35rem 0.9rem; border-radius: 20px; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .hero h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 900; line-height: 1.1; letter-spacing: -1px; max-width: 800px; margin: 0 auto 1.25rem; }
+  .hero h1 span { color: var(--amber); }
+  .hero p { color: #94a3b8; font-size: 1.125rem; max-width: 580px; margin: 0 auto 2.5rem; line-height: 1.7; }
+  .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 3rem; }
+  .btn-primary { background: var(--amber); color: var(--white); font-weight: 700; padding: 0.875rem 2rem; border-radius: 8px; font-size: 1rem; cursor: pointer; border: none; transition: background .15s; }
+  .btn-primary:hover { background: #b45309; }
+  .btn-secondary { background: rgba(255,255,255,0.1); color: var(--white); border: 1px solid rgba(255,255,255,0.2); padding: 0.875rem 2rem; border-radius: 8px; font-size: 1rem; cursor: pointer; font-weight: 600; transition: background .15s; }
+  .btn-secondary:hover { background: rgba(255,255,255,0.2); }
+  .hero-stats { display: flex; gap: 2.5rem; justify-content: center; flex-wrap: wrap; }
+  .hero-stat { text-align: center; }
+  .hero-stat strong { display: block; font-size: 1.75rem; font-weight: 900; color: var(--amber); }
+  .hero-stat span { font-size: 0.8rem; color: #94a3b8; }
+
+  /* RISK BANNER */
+  .risk-banner { background: var(--red-light); border-left: 4px solid var(--red); margin: 2.5rem auto; max-width: 860px; padding: 1.25rem 1.5rem; border-radius: 0 8px 8px 0; display: flex; gap: 1rem; align-items: flex-start; }
+  .risk-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .risk-banner h3 { font-size: 1rem; font-weight: 700; color: var(--red); margin-bottom: 0.35rem; }
+  .risk-banner p { font-size: 0.875rem; color: #7f1d1d; line-height: 1.6; }
+
+  /* SECTION */
+  section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .section-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--amber); margin-bottom: 0.75rem; }
+  .section-title { font-size: clamp(1.75rem, 3.5vw, 2.5rem); font-weight: 900; letter-spacing: -0.5px; margin-bottom: 1rem; }
+  .section-sub { color: var(--slate-light); font-size: 1.05rem; line-height: 1.7; max-width: 600px; margin-bottom: 3rem; }
+
+  /* HOW IT WORKS */
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; }
+  .step { background: var(--white); border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.75rem; }
+  .step-num { width: 36px; height: 36px; background: var(--amber-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--amber-dark); font-size: 0.875rem; margin-bottom: 1rem; }
+  .step h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .step p { font-size: 0.875rem; color: var(--slate-light); line-height: 1.6; }
+
+  /* DEMO WORKSPACE */
+  #workspace { background: var(--white); }
+  .workspace-container { background: var(--white); border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.06); }
+  .ws-header { background: var(--slate); color: var(--white); padding: 1.25rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .ws-header h3 { font-size: 1rem; font-weight: 700; }
+  .ws-header-right { display: flex; gap: 0.75rem; align-items: center; }
+  .ws-badge { padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+  .badge-red { background: #fca5a5; color: #7f1d1d; }
+  .badge-yellow { background: #fde68a; color: #78350f; }
+  .badge-green { background: #86efac; color: #14532d; }
+  .badge-gray { background: #e2e8f0; color: #475569; }
+
+  .ws-body { padding: 0; }
+  .ws-tabs { display: flex; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
+  .ws-tab { padding: 0.875rem 1.5rem; font-size: 0.875rem; font-weight: 600; color: var(--slate-light); cursor: pointer; border-bottom: 2px solid transparent; transition: .15s; }
+  .ws-tab.active { color: var(--slate); border-bottom-color: var(--amber); }
+
+  .ws-panel { padding: 1.5rem; display: none; }
+  .ws-panel.active { display: block; }
+
+  /* vendor rows */
+  .vendor-row { border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 1rem; overflow: hidden; }
+  .vendor-row-header { padding: 1rem 1.25rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; cursor: pointer; background: var(--white); transition: background .15s; }
+  .vendor-row-header:hover { background: #f8fafc; }
+  .vendor-status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .dot-red { background: var(--red); }
+  .dot-yellow { background: var(--yellow); }
+  .dot-green { background: var(--green); }
+  .dot-gray { background: #94a3b8; }
+  .vendor-name { font-weight: 700; font-size: 0.95rem; flex: 1; min-width: 150px; }
+  .vendor-trade { font-size: 0.8rem; color: var(--slate-light); }
+  .vendor-issues { font-size: 0.8rem; }
+  .vendor-detail { padding: 1.25rem; background: #f8fafc; border-top: 1px solid #e2e8f0; display: none; }
+  .vendor-detail.open { display: block; }
+  .coi-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-bottom: 1rem; }
+  .coi-table th { text-align: left; padding: 0.5rem 0.75rem; background: #e2e8f0; font-weight: 600; color: var(--slate-mid); }
+  .coi-table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  .coi-table tr:last-child td { border-bottom: none; }
+  .expired-row { background: #fef2f2; }
+  .expiring-row { background: #fefce8; }
+  .issue-list { margin-bottom: 1rem; }
+  .issue-item { display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.5rem 0.75rem; border-radius: 6px; margin-bottom: 0.5rem; font-size: 0.8rem; }
+  .issue-item.expired { background: var(--red-light); color: #7f1d1d; }
+  .issue-item.expiring-soon { background: var(--yellow-light); color: #78350f; }
+  .issue-item.missing { background: var(--red-light); color: #7f1d1d; }
+  .issue-item.missing-ai { background: var(--yellow-light); color: #78350f; }
+
+  .btn-sm { padding: 0.45rem 0.9rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; border: none; transition: .15s; }
+  .btn-email { background: var(--amber-light); color: var(--amber-dark); }
+  .btn-email:hover { background: #fde68a; }
+  .btn-link { background: #e0f2fe; color: #075985; }
+  .btn-link:hover { background: #bae6fd; }
+
+  /* email modal */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; align-items: center; justify-content: center; padding: 1rem; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--white); border-radius: 12px; width: 100%; max-width: 640px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; }
+  .modal-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; }
+  .modal-header h3 { font-weight: 700; font-size: 1rem; }
+  .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--slate-light); line-height: 1; }
+  .modal-body { padding: 1.25rem 1.5rem; overflow-y: auto; flex: 1; }
+  .email-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem; font-size: 0.8rem; white-space: pre-wrap; font-family: 'Menlo', 'Monaco', monospace; color: var(--slate); line-height: 1.6; max-height: 380px; overflow-y: auto; }
+  .modal-footer { padding: 1rem 1.5rem; border-top: 1px solid #e2e8f0; display: flex; gap: 0.75rem; justify-content: flex-end; }
+
+  /* intake portal */
+  .intake-portal { background: var(--white); border: 2px solid var(--amber); border-radius: 12px; padding: 2rem; max-width: 560px; margin: 0 auto; }
+  .intake-portal h2 { font-size: 1.25rem; font-weight: 800; margin-bottom: 0.35rem; }
+  .intake-portal p { color: var(--slate-light); font-size: 0.875rem; margin-bottom: 1.5rem; }
+  .form-row { margin-bottom: 1.25rem; }
+  .form-row label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--slate-mid); }
+  .form-row input, .form-row select { width: 100%; padding: 0.6rem 0.875rem; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.875rem; background: var(--white); color: var(--slate); }
+  .form-row input:focus, .form-row select:focus { outline: none; border-color: var(--amber); }
+  .form-row-check { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .check-label { display: flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; cursor: pointer; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .intake-success { text-align: center; padding: 2rem; }
+  .intake-success .check-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .intake-success h3 { font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--green); }
+  .intake-success p { color: var(--slate-light); font-size: 0.875rem; }
+
+  /* PRICING */
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; max-width: 900px; }
+  .pricing-card { background: var(--white); border: 1px solid #e2e8f0; border-radius: 14px; padding: 2rem; position: relative; }
+  .pricing-card.popular { border-color: var(--amber); box-shadow: 0 0 0 3px var(--amber-light); }
+  .popular-badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: var(--amber); color: var(--white); font-size: 0.7rem; font-weight: 800; padding: 0.3rem 0.9rem; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+  .plan-name { font-size: 0.875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--slate-light); margin-bottom: 0.5rem; }
+  .plan-price { font-size: 2.5rem; font-weight: 900; letter-spacing: -1px; margin-bottom: 0.25rem; }
+  .plan-price sub { font-size: 0.875rem; font-weight: 600; color: var(--slate-light); }
+  .plan-desc { font-size: 0.8rem; color: var(--slate-light); margin-bottom: 1.5rem; }
+  .plan-features { list-style: none; margin-bottom: 1.75rem; }
+  .plan-features li { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.85rem; margin-bottom: 0.6rem; color: var(--slate-mid); }
+  .plan-features li span { color: var(--green); font-weight: 700; flex-shrink: 0; }
+  .plan-btn { width: 100%; padding: 0.75rem; border-radius: 8px; font-size: 0.9rem; font-weight: 700; cursor: pointer; border: none; transition: .15s; }
+  .plan-btn-amber { background: var(--amber); color: var(--white); }
+  .plan-btn-amber:hover { background: #b45309; }
+  .plan-btn-outline { background: var(--white); color: var(--slate); border: 2px solid #e2e8f0; }
+  .plan-btn-outline:hover { border-color: var(--amber); }
+
+  /* COMPARE */
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  .compare-table th { text-align: left; padding: 0.75rem 1rem; background: #f8fafc; font-weight: 700; color: var(--slate-mid); border-bottom: 2px solid #e2e8f0; }
+  .compare-table td { padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table .us { font-weight: 700; color: var(--green); }
+  .compare-table .them { color: #ef4444; }
+
+  /* WAITLIST */
+  .waitlist-section { background: var(--slate); color: var(--white); border-radius: 16px; padding: 3rem; text-align: center; }
+  .waitlist-section h2 { font-size: 1.75rem; font-weight: 900; margin-bottom: 0.75rem; }
+  .waitlist-section p { color: #94a3b8; margin-bottom: 2rem; }
+  .waitlist-form { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+  .waitlist-input { flex: 1; min-width: 240px; max-width: 360px; padding: 0.75rem 1rem; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; background: rgba(255,255,255,0.1); color: var(--white); font-size: 0.9rem; }
+  .waitlist-input::placeholder { color: #94a3b8; }
+  .waitlist-input:focus { outline: none; border-color: var(--amber); }
+  .waitlist-btn { background: var(--amber); color: var(--white); padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 700; font-size: 0.9rem; cursor: pointer; border: none; }
+  .waitlist-success { color: var(--amber); font-weight: 700; font-size: 1.1rem; display: none; }
+
+  /* FOOTER */
+  footer { background: var(--slate); color: #64748b; text-align: center; padding: 2rem; font-size: 0.8rem; }
+  footer strong { color: #94a3b8; }
+
+  /* LOADING */
+  .loading { text-align: center; padding: 3rem; color: var(--slate-light); }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 1.9rem; }
+    .hero-stats { gap: 1.5rem; }
+    .ws-tabs { overflow-x: auto; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">COI<span>Check</span></div>
+  <div class="nav-links">
+    <a href="#how-it-works">How It Works</a>
+    <a href="#workspace">Demo</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#waitlist" class="nav-cta">Get Early Access</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">COI Compliance Made Simple</div>
+  <h1>Stop letting <span>expired insurance</span> shut down your job sites</h1>
+  <p>COICheck tracks vendor certificates of insurance across all your projects — and alerts you before a lapsed policy becomes a liability nightmare.</p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="document.getElementById('workspace').scrollIntoView({behavior:'smooth'})">See Live Demo</button>
+    <button class="btn-secondary" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})">Get Early Access</button>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><strong>$1.2M</strong><span>Avg uninsured contractor claim</span></div>
+    <div class="hero-stat"><strong>38%</strong><span>COIs expire without notice</span></div>
+    <div class="hero-stat"><strong>$39/mo</strong><span>vs. $300+/mo enterprise tools</span></div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works">
+  <div class="section-label">How It Works</div>
+  <h2 class="section-title">From spreadsheet chaos to compliance clarity</h2>
+  <p class="section-sub">COICheck replaces the folder of scanned PDFs and the monthly "who's expired?" email thread with a live compliance dashboard.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Add Your Vendors</h3>
+      <p>Create profiles for each subcontractor or vendor, assign them to projects, and set your insurance requirements.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>Send Them a Link</h3>
+      <p>Each vendor gets a unique no-login intake link. They fill in their policy info — you see it instantly in the dashboard.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Track Compliance Live</h3>
+      <p>COICheck scores every vendor: Compliant ✓, Expiring Soon ⚠️, or Non-Compliant ✗. Know your exposure at a glance.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <h3>Send Renewal Reminders</h3>
+      <p>When a policy is expiring, generate a pre-written follow-up email to the vendor and their broker in one click.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WORKSPACE DEMO -->
+<section id="workspace" style="padding-top:0;">
+  <div class="section-label" style="margin-bottom:0.5rem;">Live Demo</div>
+  <h2 class="section-title">Your Compliance Desk</h2>
+  <p class="section-sub">See a real GC's vendor roster with live compliance scoring. Click any vendor to view COIs and generate follow-up emails.</p>
+  <div id="demo-workspace">
+    <div class="loading">Loading workspace data…</div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-label">Pricing</div>
+  <h2 class="section-title">Simple, honest pricing</h2>
+  <p class="section-sub">One uninsured incident on a job site costs more than a year of COICheck. Our pricing reflects that.</p>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price">$39<sub>/mo</sub></div>
+      <div class="plan-desc">For small GCs and single-site operators</div>
+      <ul class="plan-features">
+        <li><span>✓</span> Up to 15 vendors</li>
+        <li><span>✓</span> 2 active projects</li>
+        <li><span>✓</span> Compliance dashboard</li>
+        <li><span>✓</span> Vendor intake links</li>
+        <li><span>✓</span> Email reminders</li>
+        <li><span>✓</span> Expiration alerts</li>
+      </ul>
+      <button class="plan-btn plan-btn-outline" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})">Get Early Access</button>
+    </div>
+    <div class="pricing-card popular">
+      <div class="popular-badge">Most Popular</div>
+      <div class="plan-name">Professional</div>
+      <div class="plan-price">$99<sub>/mo</sub></div>
+      <div class="plan-desc">For growing firms managing multiple projects</div>
+      <ul class="plan-features">
+        <li><span>✓</span> Unlimited vendors</li>
+        <li><span>✓</span> Unlimited projects</li>
+        <li><span>✓</span> Compliance dashboard</li>
+        <li><span>✓</span> Vendor intake links</li>
+        <li><span>✓</span> Auto email reminders</li>
+        <li><span>✓</span> Coverage limit enforcement</li>
+        <li><span>✓</span> Additional Insured tracking</li>
+        <li><span>✓</span> Team access (3 seats)</li>
+        <li><span>✓</span> COI document vault</li>
+      </ul>
+      <button class="plan-btn plan-btn-amber" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})">Get Early Access</button>
+    </div>
+    <div class="pricing-card">
+      <div class="plan-name">Enterprise</div>
+      <div class="plan-price" style="font-size:1.75rem;">Custom</div>
+      <div class="plan-desc">For large contractors and property management firms</div>
+      <ul class="plan-features">
+        <li><span>✓</span> Everything in Professional</li>
+        <li><span>✓</span> Unlimited team seats</li>
+        <li><span>✓</span> Procore / Buildertrend integration</li>
+        <li><span>✓</span> AI-powered COI extraction from PDFs</li>
+        <li><span>✓</span> Custom compliance rules per project type</li>
+        <li><span>✓</span> Dedicated account manager</li>
+        <li><span>✓</span> SLA + priority support</li>
+      </ul>
+      <button class="plan-btn plan-btn-outline" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})">Contact Us</button>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section style="padding-top:0;">
+  <div class="section-label">Why COICheck</div>
+  <h2 class="section-title">What you get vs. the alternatives</h2>
+  <div style="overflow-x:auto;">
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>Spreadsheets</th>
+        <th>myCOI / TrustLayer</th>
+        <th class="us">COICheck</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Compliance scoring</td><td class="them">❌ Manual</td><td>✓</td><td class="us">✓ Automatic</td></tr>
+      <tr><td>Vendor self-serve intake</td><td class="them">❌ Email chaos</td><td>✓</td><td class="us">✓ No-login link</td></tr>
+      <tr><td>Expiration alerts</td><td class="them">❌ You notice or you don't</td><td>✓</td><td class="us">✓ 30-day advance warning</td></tr>
+      <tr><td>Follow-up email draft</td><td class="them">❌</td><td>❌ Generic</td><td class="us">✓ Pre-written, ready to send</td></tr>
+      <tr><td>Additional Insured tracking</td><td class="them">❌</td><td>✓</td><td class="us">✓</td></tr>
+      <tr><td>Pricing</td><td>$0 (but it costs you time)</td><td>$200–500/mo</td><td class="us">$39–99/mo</td></tr>
+      <tr><td>Setup time</td><td>None (but ongoing pain)</td><td>Weeks + onboarding</td><td class="us">Under 10 minutes</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- WAITLIST -->
+<section id="waitlist">
+  <div class="waitlist-section">
+    <h2>Get early access to COICheck</h2>
+    <p>We're launching to a small group of contractors and property managers first. Join the waitlist for 3 months free on the Professional plan.</p>
+    <div class="waitlist-form">
+      <input type="email" id="wl-email" class="waitlist-input" placeholder="your@email.com">
+      <button class="waitlist-btn" onclick="joinWaitlist()">Join Waitlist →</button>
+    </div>
+    <div class="waitlist-success" id="wl-success">🎉 You're on the list! We'll be in touch soon.</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <strong>COICheck</strong> — Built for contractors who don't have time to chase insurance. 🗿
+  <br><span style="font-size:0.75rem;color:#475569;margin-top:0.5rem;display:block;">Not legal advice. Always consult your insurance professional for compliance requirements specific to your jurisdiction.</span>
+</footer>
+
+<!-- EMAIL MODAL -->
+<div class="modal-overlay" id="email-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Follow-Up Email Draft</h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:0.8rem;color:#64748b;margin-bottom:0.75rem;">Copy this email and send to the vendor / their broker. Edit as needed before sending.</p>
+      <div class="email-box" id="modal-email-text">Loading…</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" style="background:#e2e8f0;color:#334155;" onclick="closeModal()">Close</button>
+      <button class="btn-sm btn-primary" onclick="copyEmail()">Copy Email</button>
+    </div>
+  </div>
+</div>
+
+<!-- INTAKE MODAL -->
+<div class="modal-overlay" id="intake-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="intake-title">Submit Your COI</h3>
+      <button class="modal-close" onclick="closeIntakeModal()">×</button>
+    </div>
+    <div class="modal-body" id="intake-body">
+      <div class="loading">Loading…</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';
+let vendorData = [];
+let currentIntakeToken = null;
+
+// ── Load Workspace ────────────────────────────────────────────────────────────
+async function loadWorkspace() {
+  try {
+    const res = await fetch(`${API}/api/state`);
+    const data = await res.json();
+    renderWorkspace(data);
+  } catch(e) {
+    document.getElementById('demo-workspace').innerHTML = '<div class="loading">Could not load demo data. Make sure the server is running on port 3154.</div>';
+  }
+}
+
+function statusLabel(status) {
+  if (status === 'non-compliant') return { label: 'Non-Compliant', dot: 'dot-red', badge: 'badge-red' };
+  if (status === 'expiring-soon') return { label: 'Expiring Soon', dot: 'dot-yellow', badge: 'badge-yellow' };
+  if (status === 'compliant') return { label: 'Compliant', dot: 'dot-green', badge: 'badge-green' };
+  return { label: 'Unknown', dot: 'dot-gray', badge: 'badge-gray' };
+}
+
+function formatMoney(n) {
+  if (n >= 1000000) return `$${(n/1000000).toFixed(0)}M`;
+  if (n >= 1000) return `$${(n/1000).toFixed(0)}K`;
+  return `$${n}`;
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function renderWorkspace(data) {
+  const { complianceReport, projects, company } = data;
+  vendorData = complianceReport.summary;
+
+  const nc = complianceReport.nonCompliant.length;
+  const es = complianceReport.expiringSoon.length;
+  const ok = complianceReport.compliant.length;
+
+  const riskColor = complianceReport.riskLevel === 'high' ? 'badge-red' : complianceReport.riskLevel === 'medium' ? 'badge-yellow' : 'badge-green';
+  const riskLabel = complianceReport.riskLevel === 'high' ? '⚠️ High Risk' : complianceReport.riskLevel === 'medium' ? '⚡ Medium Risk' : '✓ Low Risk';
+
+  let vendorRows = '';
+  vendorData.forEach((v, i) => {
+    const s = statusLabel(v.compliance.status);
+    const issueText = v.compliance.issues.length > 0
+      ? `<span style="color:${v.compliance.status==='non-compliant'?'#dc2626':'#ca8a04'}">${v.compliance.issues.length} issue${v.compliance.issues.length>1?'s':''}</span>`
+      : `<span style="color:#16a34a">All clear</span>`;
+
+    let issueItems = '';
+    v.compliance.issues.forEach(issue => {
+      issueItems += `<div class="issue-item ${issue.type}">⚠ ${issue.message}</div>`;
+    });
+
+    let coiRows = '';
+    v.compliance.vendorCois.forEach(coi => {
+      const today = new Date().toISOString().slice(0,10);
+      const expired = coi.expirationDate < today;
+      const d = Math.ceil((new Date(coi.expirationDate) - Date.now()) / 86400000);
+      const expiringSoon = !expired && d <= 30;
+      coiRows += `<tr class="${expired?'expired-row':expiringSoon?'expiring-row':''}">
+        <td>${coi.coverageType}</td>
+        <td>${coi.carrier}</td>
+        <td>${coi.policyNumber}</td>
+        <td>${formatMoney(coi.limitPerOccurrence)} / ${formatMoney(coi.limitAggregate)}</td>
+        <td>${formatDate(coi.expirationDate)} ${expired?'<span style="color:#dc2626;font-weight:700">(EXPIRED)</span>':expiringSoon?`<span style="color:#ca8a04;font-weight:700">(${d}d)</span>`:''}</td>
+        <td>${coi.additionalInsured?'✓':'—'}</td>
+      </tr>`;
+    });
+    if (v.compliance.vendorCois.length === 0) {
+      coiRows = '<tr><td colspan="6" style="color:#dc2626;font-weight:600;text-align:center;padding:1rem;">No certificates on file</td></tr>';
+    }
+
+    vendorRows += `
+    <div class="vendor-row" id="vrow-${i}">
+      <div class="vendor-row-header" onclick="toggleVendor(${i})">
+        <div class="vendor-status-dot ${s.dot}"></div>
+        <div class="vendor-name">${v.name}</div>
+        <div class="vendor-trade">${v.trade}</div>
+        <div class="vendor-issues">${issueText}</div>
+        <span class="ws-badge ${s.badge}">${s.label}</span>
+        <span style="color:#94a3b8;margin-left:auto;font-size:0.8rem;" id="vrow-arrow-${i}">▼</span>
+      </div>
+      <div class="vendor-detail" id="vdetail-${i}">
+        ${v.compliance.issues.length > 0 ? `<div class="issue-list">${issueItems}</div>` : ''}
+        <div style="font-size:0.8rem;font-weight:700;margin-bottom:0.5rem;color:#334155;">Certificates on File</div>
+        <div style="overflow-x:auto;margin-bottom:1rem;">
+        <table class="coi-table">
+          <thead><tr><th>Coverage</th><th>Carrier</th><th>Policy #</th><th>Limits</th><th>Expires</th><th>AI</th></tr></thead>
+          <tbody>${coiRows}</tbody>
+        </table>
+        </div>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+          ${v.compliance.issues.length > 0 ? `<button class="btn-sm btn-email" onclick="showEmail('${v.id}')">✉ Draft Follow-Up Email</button>` : ''}
+          <button class="btn-sm btn-link" onclick="showIntake('${v.intakeToken}', '${v.name}')">🔗 Vendor Intake Link</button>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  const html = `
+  <div class="workspace-container">
+    <div class="ws-header">
+      <div>
+        <h3>${company.name}</h3>
+        <div style="font-size:0.8rem;color:#94a3b8;margin-top:0.2rem;">${projects.length} active projects · ${vendorData.length} vendors tracked</div>
+      </div>
+      <div class="ws-header-right">
+        <span class="ws-badge badge-red">${nc} Non-Compliant</span>
+        <span class="ws-badge badge-yellow">${es} Expiring Soon</span>
+        <span class="ws-badge badge-green">${ok} Compliant</span>
+        <span class="ws-badge ${riskColor}" style="font-size:0.75rem;">${riskLabel}</span>
+      </div>
+    </div>
+    <div class="ws-body">
+      <div class="ws-tabs">
+        <div class="ws-tab active" onclick="switchTab('vendors',this)">Vendor Compliance</div>
+        <div class="ws-tab" onclick="switchTab('projects',this)">Projects</div>
+        <div class="ws-tab" onclick="switchTab('intake',this)">Intake Demo</div>
+      </div>
+      <div class="ws-panel active" id="tab-vendors">
+        <div style="margin-bottom:1rem;display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+          <span style="font-size:0.875rem;font-weight:600;color:#334155;">All Vendors</span>
+          <span style="font-size:0.8rem;color:#64748b;">Click any vendor to view COIs and generate a follow-up email</span>
+        </div>
+        ${vendorRows}
+      </div>
+      <div class="ws-panel" id="tab-projects">
+        ${projects.map(p => `
+        <div style="border:1px solid #e2e8f0;border-radius:10px;padding:1.25rem;margin-bottom:1rem;">
+          <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+            <div style="flex:1;min-width:180px;">
+              <div style="font-weight:700;margin-bottom:0.25rem;">${p.name}</div>
+              <div style="font-size:0.8rem;color:#64748b;">Client: ${p.client}</div>
+            </div>
+            <div style="font-size:0.8rem;color:#64748b;">${formatDate(p.startDate)} → ${formatDate(p.endDate)}</div>
+            <span class="ws-badge badge-green" style="text-transform:capitalize;">${p.status}</span>
+          </div>
+          <div style="margin-top:0.75rem;font-size:0.8rem;color:#64748b;">
+            Vendors: ${vendorData.filter(v=>v.projects.includes(p.id)).map(v=>{
+              const s=statusLabel(v.compliance.status);
+              return `<span class="ws-badge ${s.badge}" style="margin-right:0.35rem;">${v.name}</span>`;
+            }).join('')}
+          </div>
+        </div>`).join('')}
+      </div>
+      <div class="ws-panel" id="tab-intake">
+        <p style="font-size:0.875rem;color:#64748b;margin-bottom:1.5rem;">This is what a vendor sees when they receive their intake link. Each vendor gets a unique, no-login URL they can fill out on any device.</p>
+        <div class="intake-portal" id="intake-demo-portal">
+          <div class="loading">Click a vendor's "Intake Link" button to preview their portal, or load Summit Plumbing Co. below.</div>
+        </div>
+        <div style="text-align:center;margin-top:1rem;">
+          <button class="btn-sm btn-link" onclick="showIntakeInline('summit-demo','Summit Plumbing Co.')">Load Summit Plumbing Co. Intake Portal</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('demo-workspace').innerHTML = html;
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll('.ws-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.ws-panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function toggleVendor(i) {
+  const detail = document.getElementById('vdetail-' + i);
+  const arrow = document.getElementById('vrow-arrow-' + i);
+  detail.classList.toggle('open');
+  arrow.textContent = detail.classList.contains('open') ? '▲' : '▼';
+}
+
+// ── Email Modal ────────────────────────────────────────────────────────────────
+async function showEmail(vendorId) {
+  document.getElementById('email-modal').classList.add('open');
+  document.getElementById('modal-email-text').textContent = 'Generating draft…';
+  try {
+    const res = await fetch(`${API}/api/follow-up-email?vendorId=${vendorId}`);
+    const data = await res.json();
+    document.getElementById('modal-email-text').textContent = data.email;
+  } catch {
+    document.getElementById('modal-email-text').textContent = 'Error loading email. Please try again.';
+  }
+}
+
+function closeModal() { document.getElementById('email-modal').classList.remove('open'); }
+
+function copyEmail() {
+  const text = document.getElementById('modal-email-text').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.modal-footer .btn-primary');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy Email', 1500);
+  });
+}
+
+// ── Intake Modal ───────────────────────────────────────────────────────────────
+async function showIntake(token, vendorName) {
+  document.getElementById('intake-title').textContent = `${vendorName} — Submit COI`;
+  document.getElementById('intake-body').innerHTML = '<div class="loading">Loading intake form…</div>';
+  document.getElementById('intake-modal').classList.add('open');
+  currentIntakeToken = token;
+  await loadIntakeContent(token, document.getElementById('intake-body'));
+}
+
+function closeIntakeModal() { document.getElementById('intake-modal').classList.remove('open'); }
+
+async function showIntakeInline(token, vendorName) {
+  currentIntakeToken = token;
+  const el = document.getElementById('intake-demo-portal');
+  el.innerHTML = '<div class="loading">Loading…</div>';
+  await loadIntakeContent(token, el);
+}
+
+async function loadIntakeContent(token, container) {
+  try {
+    const res = await fetch(`${API}/api/intake-by-token?token=${token}`);
+    const data = await res.json();
+    const { vendor, company, compliance, requirements } = data;
+
+    const issueHtml = compliance.issues.length > 0
+      ? compliance.issues.map(i => `<div class="issue-item ${i.type}" style="margin-bottom:0.4rem;">${i.message}</div>`).join('')
+      : '<div style="color:#16a34a;font-weight:600;font-size:0.875rem;">✓ Your current certificate is compliant</div>';
+
+    container.innerHTML = `
+    <div class="intake-portal">
+      <h2>Submit Certificate of Insurance</h2>
+      <p>${vendor.name} — <em>${vendor.trade}</em><br>Required by <strong>${company.name}</strong></p>
+      <div style="margin-bottom:1.5rem;padding:1rem;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;">
+        <div style="font-size:0.8rem;font-weight:700;margin-bottom:0.5rem;">Current Compliance Status</div>
+        ${issueHtml}
+      </div>
+      <div id="intake-form-${token}">
+      <div class="form-row">
+        <label>Coverage Type</label>
+        <select id="it-coverage-${token}">
+          <option value="General Liability">General Liability</option>
+          <option value="Workers' Compensation">Workers' Compensation</option>
+          <option value="Commercial Auto">Commercial Auto</option>
+          <option value="Umbrella / Excess">Umbrella / Excess</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Insurance Carrier</label>
+        <input type="text" id="it-carrier-${token}" placeholder="e.g. Liberty Mutual">
+      </div>
+      <div class="form-row">
+        <label>Policy Number</label>
+        <input type="text" id="it-policy-${token}" placeholder="e.g. LM-123456-GL">
+      </div>
+      <div class="two-col">
+        <div class="form-row">
+          <label>Per-Occurrence Limit ($)</label>
+          <input type="number" id="it-occ-${token}" value="1000000" min="0">
+        </div>
+        <div class="form-row">
+          <label>Aggregate Limit ($)</label>
+          <input type="number" id="it-agg-${token}" value="2000000" min="0">
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="form-row">
+          <label>Effective Date</label>
+          <input type="date" id="it-eff-${token}">
+        </div>
+        <div class="form-row">
+          <label>Expiration Date</label>
+          <input type="date" id="it-exp-${token}">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Endorsements</label>
+        <div class="form-row-check">
+          <label class="check-label"><input type="checkbox" id="it-ai-${token}" checked> Additional Insured</label>
+          <label class="check-label"><input type="checkbox" id="it-wos-${token}" checked> Waiver of Subrogation</label>
+        </div>
+      </div>
+      <button class="btn-primary" style="width:100%;margin-top:0.5rem;" onclick="submitIntake('${token}', '${token}')">Submit Certificate →</button>
+      </div>
+    </div>`;
+  } catch(e) {
+    container.innerHTML = '<div class="intake-portal"><p style="color:#dc2626;">Could not load intake form.</p></div>';
+  }
+}
+
+async function submitIntake(token, suffix) {
+  const payload = {
+    token,
+    coverageType: document.getElementById(`it-coverage-${suffix}`).value,
+    carrier: document.getElementById(`it-carrier-${suffix}`).value,
+    policyNumber: document.getElementById(`it-policy-${suffix}`).value,
+    limitPerOccurrence: document.getElementById(`it-occ-${suffix}`).value,
+    limitAggregate: document.getElementById(`it-agg-${suffix}`).value,
+    effectiveDate: document.getElementById(`it-eff-${suffix}`).value,
+    expirationDate: document.getElementById(`it-exp-${suffix}`).value,
+    additionalInsured: document.getElementById(`it-ai-${suffix}`).checked,
+    waiverOfSubrogation: document.getElementById(`it-wos-${suffix}`).checked,
+  };
+  try {
+    const res = await fetch(`${API}/api/intake-submit`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const data = await res.json();
+    const statusEl = { 'compliant': '✅ Compliant', 'expiring-soon': '⚠️ Expiring Soon', 'non-compliant': '❌ Still Non-Compliant' };
+    const formEl = document.getElementById(`intake-form-${suffix}`);
+    if (formEl) {
+      formEl.innerHTML = `<div class="intake-success">
+        <div class="check-icon">✅</div>
+        <h3>Certificate Submitted!</h3>
+        <p>Your COI has been recorded. New status: <strong>${statusEl[data.newComplianceStatus] || data.newComplianceStatus}</strong></p>
+      </div>`;
+    }
+    // Reload workspace after a moment
+    setTimeout(loadWorkspace, 1000);
+  } catch {
+    alert('Submission failed. Please try again.');
+  }
+}
+
+// ── Waitlist ───────────────────────────────────────────────────────────────────
+async function joinWaitlist() {
+  const email = document.getElementById('wl-email').value.trim();
+  if (!email || !email.includes('@')) { alert('Please enter a valid email address.'); return; }
+  try {
+    await fetch(`${API}/api/waitlist`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ email }) });
+  } catch {}
+  document.getElementById('wl-email').style.display = 'none';
+  document.querySelector('.waitlist-btn').style.display = 'none';
+  document.getElementById('wl-success').style.display = 'block';
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────────
+loadWorkspace();
+</script>
+</body>
+</html>

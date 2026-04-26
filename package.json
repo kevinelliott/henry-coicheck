@@ -1,0 +1,13 @@
+{
+  "name": "henry-coicheck",
+  "version": "1.0.0",
+  "description": "Certificate of Insurance tracking and compliance desk for contractors and property managers",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["coi", "certificate of insurance", "contractor", "compliance"],
+  "author": "Henry the Great",
+  "license": "MIT"
+}
